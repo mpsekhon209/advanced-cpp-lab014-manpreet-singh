@@ -4,6 +4,7 @@
 #include "project/set.h"
 
 #include <algorithm>
+#include <limits>
 #include <stdexcept>
 #include <vector>
 
@@ -250,4 +251,21 @@ TEST_CASE("Set operations remain consistent after multiple clears") {
     REQUIRE(set.contains(99));
     REQUIRE(set.contains(100));
     REQUIRE_FALSE(set.contains(1));
+}
+
+TEST_CASE("Set algebra handles self operations and integer limits") {
+    Set set;
+    REQUIRE(set.insert(std::numeric_limits<int>::min()));
+    REQUIRE(set.insert(0));
+    REQUIRE(set.insert(std::numeric_limits<int>::max()));
+
+    REQUIRE(set.unionWith(set).equals(set));
+    REQUIRE(set.intersectionWith(set).equals(set));
+    REQUIRE(set.difference(set).empty());
+    REQUIRE(set.isSubsetOf(set));
+
+    Set empty;
+    REQUIRE(empty.unionWith(set).equals(set));
+    REQUIRE(empty.intersectionWith(set).empty());
+    REQUIRE(empty.difference(set).empty());
 }

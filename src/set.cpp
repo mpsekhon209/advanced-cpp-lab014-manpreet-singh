@@ -1,7 +1,7 @@
 #include "project/set.h"
 
 #include <algorithm>
-#include <stdexcept>
+#include <iterator>
 
 Set::Set() = default;
 
@@ -14,51 +14,77 @@ std::size_t Set::size() const noexcept {
 }
 
 bool Set::contains(int value) const {
-    (void)value;
-    throw std::logic_error("Student implementation required: contains");
+    return containsInternal(value);
 }
 
 bool Set::insert(int value) {
-    (void)value;
-    throw std::logic_error("Student implementation required: insert");
+    if (containsInternal(value)) {
+        return false;
+    }
+
+    elements_.push_back(value);
+    return true;
 }
 
 bool Set::erase(int value) {
-    (void)value;
-    throw std::logic_error("Student implementation required: erase");
+    const auto position = std::find(elements_.begin(), elements_.end(), value);
+    if (position == elements_.end()) {
+        return false;
+    }
+
+    elements_.erase(position);
+    return true;
 }
 
 void Set::clear() {
-    throw std::logic_error("Student implementation required: clear");
+    elements_.clear();
 }
 
 std::vector<int> Set::toVector() const {
-    throw std::logic_error("Student implementation required: toVector");
+    std::vector<int> sorted = elements_;
+    std::sort(sorted.begin(), sorted.end());
+    return sorted;
 }
 
 bool Set::isSubsetOf(const Set& other) const {
-    (void)other;
-    throw std::logic_error("Student implementation required: isSubsetOf");
+    if (size() > other.size()) {
+        return false;
+    }
+
+    const std::vector<int> sorted = toVector();
+    const std::vector<int> otherSorted = other.toVector();
+    return std::includes(otherSorted.begin(), otherSorted.end(), sorted.begin(), sorted.end());
 }
 
 bool Set::equals(const Set& other) const {
-    (void)other;
-    throw std::logic_error("Student implementation required: equals");
+    return size() == other.size() && toVector() == other.toVector();
 }
 
 Set Set::unionWith(const Set& other) const {
-    (void)other;
-    throw std::logic_error("Student implementation required: unionWith");
+    const std::vector<int> sorted = toVector();
+    const std::vector<int> otherSorted = other.toVector();
+    Set result;
+    std::set_union(sorted.begin(), sorted.end(), otherSorted.begin(), otherSorted.end(),
+                   std::back_inserter(result.elements_));
+    return result;
 }
 
 Set Set::intersectionWith(const Set& other) const {
-    (void)other;
-    throw std::logic_error("Student implementation required: intersectionWith");
+    const std::vector<int> sorted = toVector();
+    const std::vector<int> otherSorted = other.toVector();
+    Set result;
+    std::set_intersection(sorted.begin(), sorted.end(), otherSorted.begin(), otherSorted.end(),
+                          std::back_inserter(result.elements_));
+    return result;
 }
 
 Set Set::difference(const Set& other) const {
-    (void)other;
-    throw std::logic_error("Student implementation required: difference");
+    const std::vector<int> sorted = toVector();
+    const std::vector<int> otherSorted = other.toVector();
+    Set result;
+    std::set_difference(sorted.begin(), sorted.end(), otherSorted.begin(), otherSorted.end(),
+                        std::back_inserter(result.elements_));
+    return result;
 }
 
 bool Set::containsInternal(int value) const {
